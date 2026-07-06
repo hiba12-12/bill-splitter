@@ -2,16 +2,21 @@
 // No I/O, no DOM — this is what the tests in /test cover.
 
 /**
- * Split a total amount into `n` equal shares (in dollars, rounded to cents).
- *
- * ⚠️ Known bug (issue #1): this rounds each share independently, so the shares
- * don't always add back up to the original total. e.g. splitAmount(10, 3)
- * returns [3.33, 3.33, 3.33] which sums to 9.99, not 10.00.
+ * Split a total amount into `n` equal shares (in dollars, rounded to cents),
+ * so the shares always sum back to exactly the original total.
  */
 function splitAmount(total, n) {
   if (n <= 0) throw new Error("n must be a positive number");
-  const share = Math.round((total / n) * 100) / 100;
-  return Array(n).fill(share);
+
+  const totalCents = Math.round(total * 100);
+  const baseCents = Math.floor(totalCents / n);
+  const remainderCents = totalCents - baseCents * n;
+
+  const sharesCents = Array.from({ length: n }, (_, i) =>
+    i < remainderCents ? baseCents + 1 : baseCents
+  );
+
+  return sharesCents.map((cents) => cents / 100);
 }
 
 /**
